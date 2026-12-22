@@ -1,49 +1,53 @@
 
 # ArgoCD GitOps Architecture Standards
 
-Version: 1.0
-Status: Initial baseline
+Version: 1.1
+Status: Single-cluster environment baseline
 
 ## 1. Architecture scope
 
-The architecture describes the management of on-premise Kubernetes platforms using ArgoCD and Git.
+The architecture describes the management of one on-premise Kubernetes cluster using ArgoCD and Git.
 
 The architecture supports:
-- Multiple security zones
-- Multiple tenants
-- OTAP environments
+- DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION environments
+- Multiple tenants within the supported environments
 - Helm and Kustomize
 - Centralized GitOps governance
 
 ## 2. ArgoCD topology
 
-### ARGO-001 - ArgoCD per security zone [MUST]
+### ARGO-001 - Single-cluster operation [MUST]
 
-Each security zone MUST have its own ArgoCD installation.
+The initial platform version MUST use one Kubernetes cluster.
 
-### ARGO-002 - Zone isolation [MUST]
+ArgoCD is already installed and operational in the cluster. The platform repository MUST NOT contain installation or bootstrap automation for ArgoCD.
 
-An ArgoCD installation MUST only manage clusters within its assigned security zone.
+### ARGO-002 - In-cluster destination [MUST]
 
-### ARGO-003 - Independent configuration [MUST]
+ArgoCD applications MUST target the existing cluster using `https://kubernetes.default.svc` or the corresponding in-cluster destination name.
 
-Each zone MUST have independently managed:
-- ArgoCD configuration
+External cluster destinations MUST NOT be configured in the initial platform version.
+
+### ARGO-003 - Centralized ArgoCD configuration [MUST]
+
+ArgoCD configuration MUST be centrally managed for the cluster:
 - Repository credentials
 - AppProjects
 - RBAC configuration
-- Secrets
+- Secrets management integration
 - Network policies
 
 ### ARGO-004 - Namespace [MUST]
 
 ArgoCD MUST run in a dedicated namespace, normally named `argocd`.
 
-Application, ApplicationSet and AppProject resources MUST be centrally managed in this namespace unless multi-namespace management has been explicitly approved.
+Application, ApplicationSet and AppProject resources MUST be centrally managed in the `argocd` namespace unless multi-namespace management has been explicitly approved.
 
 ### ARGO-005 - Bootstrap [MUST]
 
-Each zone MUST have an independently manageablenbootstrap configuration.
+The bootstrap configuration MUST contain only the platform AppProject and Root Application resources required to delegate platform configuration to ArgoCD.
+
+No ArgoCD installation manifests, cluster bootstrap automation or direct deployment commands are permitted.
 
 ## 3. Repository architecture
 
@@ -53,7 +57,9 @@ Platform GitOps and workload GitOps configuration MUST be stored in separate Git
 
 ### REPO-002 - Platform repository [MUST]
 
-Each security zone MUST have its own platform GitOps repository.
+The initial platform version MUST use one platform GitOps repository for the single cluster.
+
+Environment-specific configuration MUST be kept in separate directories within this repository. The repository structure MUST remain ready for future separation only when a security or organizational requirement justifies it.
 
 ### REPO-003 - Workload repositories [SHOULD]
 
@@ -69,11 +75,11 @@ ArgoCD MUST use read-only Git credentials.
 
 ### REPO-006 - Branch protection [MUST]
 
-Production configuration MUST be protected through Git branch protection and Merge Request approval policies.
+PRODUCTION configuration MUST be protected through Git branch protection and Merge Request approval policies.
 
 ### REPO-007 - Versioning [MUST]
 
-Production deployments MUST reference immutable application artifact versions.
+PRODUCTION deployments MUST reference immutable application artifact versions.
 
 ## 4. Application standards
 
@@ -87,7 +93,9 @@ Every Application MUST reference an AppProject.
 
 ### APP-003 - Explicit destination [MUST]
 
-Every Application MUST define its destination namespace.
+Every Application MUST define the in-cluster destination and an explicit destination namespace.
+
+The destination namespace MUST correspond to DEVELOPMENT, TEST, ACCEPTANCE or PRODUCTION isolation requirements.
 
 ### APP-004 - Explicit source [MUST]
 
@@ -121,7 +129,7 @@ Source repositories MUST be explicitly restricted.
 
 ### PROJ-003 - Destination restrictions [MUST]
 
-Destination clusters and namespaces MUST be explicitly restricted.
+The in-cluster destination and environment namespaces MUST be explicitly restricted.
 
 ### PROJ-004 - Cluster resources [MUST]
 
@@ -129,13 +137,15 @@ Cluster-scoped resources MUST be restricted to approved platform projects.
 
 ### PROJ-005 - Default project [MUST]
 
-The default AppProject MUST NOT be used for production workloads.
+The default AppProject MUST NOT be used for platform workloads in any environment.
 
-## 6. OTAP standards
+## 6. Environment promotion standards
 
 ### ENV-001 - Directory structure [MUST]
 
-Use directories to separate environments.
+The platform repository MUST separate configuration for DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION with dedicated environment directories.
+
+The initial single-cluster design MUST isolate environments through namespace and RBAC boundaries. Separate Kubernetes clusters are not permitted in the initial platform version.
 
 ### ENV-002 - Base configuration [SHOULD]
 
@@ -145,9 +155,23 @@ Use a common base for reusable configuration.
 
 Environment-specific configuration MUST be maintained separately.
 
+Differences in resources, replicas, retention, credentials and policy settings MUST be explicitly documented.
+
+### ENV-004 - Promotion order [MUST]
+
+Promotions MUST follow the order DEVELOPMENT -> TEST -> ACCEPTANCE -> PRODUCTION.
+
+Changes MUST use Merge Requests and MUST NOT bypass a preceding environment.
+
 ### ENV-005 - Immutable artifacts [MUST]
 
-The same immutable image MUST be promoted through the OTAP environments.
+The same immutable application or platform artifact version MUST be promoted through DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION.
+
+Mutable tags such as `latest` are prohibited for promotion between environments.
+
+### ENV-006 - PRODUCTION approval [MUST]
+
+PRODUCTION changes MUST require explicit approval before promotion.
 
 ### ENV-007 - Configuration consistency [MUST]
 
@@ -173,11 +197,13 @@ Secrets MUST NOT be stored in plaintext in Git.
 
 ### SEC-005 - Network isolation [MUST]
 
-Network access between security zones MUST be restricted.
+Network access between environment namespaces MUST be restricted according to the platform trust model.
+
+Default-deny network policies SHOULD be used where supported, with explicit policy allowing only required traffic.
 
 ### SEC-006 - Repository access [MUST]
 
-Each ArgoCD installation MUST use its own repository credentials.
+ArgoCD MUST use read-only repository credentials for the platform Git repository.
 
 ## 8. Helm and Kustomize
 
@@ -195,7 +221,7 @@ Pin Helm chart versions and application versions.
 
 ### PKG-004 - No mutable tags [MUST]
 
-Avoid `latest` and other mutable image tags in production deployments.
+Avoid `latest` and other mutable image tags in PRODUCTION deployments.
 
 ## 9. Validation
 

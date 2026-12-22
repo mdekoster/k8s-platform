@@ -8,8 +8,8 @@ for building, deploying and hosting workloads.
 
 ## Architecture
 
-- One ArgoCD installation per security zone.
-- Separate GitLab platform repositories per zone.
+- One ArgoCD installation in the single Kubernetes cluster.
+- One platform repository for the initial single-cluster version.
 - Separate repositories for consumer workload configuration.
 - Directory-based environment configuration.
 - Kubernetes-native platform.
@@ -71,7 +71,7 @@ Never store plaintext credentials in Git.
 - ArgoCD performs reconciliation.
 - Never deploy directly to Kubernetes.
 - Platform and consumer workload repositories are separate.
-- Platform GitOps repositories are separated per security zone.
+- Platform configuration is initially maintained in one repository and isolated by DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION directories.
 - The Git provider is not predetermined; GitLab, Forgejo or another suitable provider may be used.
 - Prefer standard Git interfaces and avoid unnecessary provider lock-in.
 

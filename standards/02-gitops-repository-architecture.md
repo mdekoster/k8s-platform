@@ -1,10 +1,16 @@
 # GitOps and repository architecture
 
+Version: 1.1
+Status: Single-cluster environment baseline
+
 - Git is the source of truth for platform configuration.
 - Use ArgoCD for declarative reconciliation and deployment.
 - Keep platform configuration separate from consumer workload configuration.
-- Use one independent ArgoCD installation per security zone.
-- Use directory-based configuration for development, test, acceptance and production environments.
+- Use the ArgoCD installation that is already present in the single Kubernetes cluster.
+- Target the in-cluster destination only; do not add external cluster destinations.
+- Use directory-based configuration for DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION environments.
+- Isolate environments primarily through namespaces, RBAC and network policies in the same cluster.
+- Promote immutable versions in the order DEVELOPMENT -> TEST -> ACCEPTANCE -> PRODUCTION.
 - Use Helm and Kustomize where appropriate.
 
 ## Git provider independence
@@ -19,8 +25,9 @@
 The platform repository contains:
 
 - ArgoCD configuration
-- AppProjects, Applications and ApplicationSets
+- AppProjects, Applications and, only where justified, ApplicationSets
 - Platform component and Operator configuration
+- Environment overlays for DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION
 - CRD and Operator lifecycle configuration
 - Platform environment overlays
 - Security and policy configuration
