@@ -11,7 +11,8 @@ for building, deploying and hosting workloads.
 - One ArgoCD installation in the single Kubernetes cluster.
 - One platform repository for the initial single-cluster version.
 - Separate repositories for consumer workload configuration.
-- Directory-based environment configuration.
+- Do not require directory-based environment configuration.
+- Treat branch-based deployment to development or test clusters as a later phase requiring an explicit architecture decision.
 - Kubernetes-native platform.
 - CNCF-first technology selection.
 - Standard Kubernetes APIs for consumer workloads.
@@ -71,7 +72,8 @@ Never store plaintext credentials in Git.
 - ArgoCD performs reconciliation.
 - Never deploy directly to Kubernetes.
 - Platform and consumer workload repositories are separate.
-- Platform configuration is initially maintained in one repository and isolated by DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION directories.
+- Platform configuration is initially maintained in one repository; separate DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION directories are not required.
+- Branch-based deployment to development or test clusters is a possible later phase and requires an explicit architecture decision that updates the current single-cluster scope.
 - The Git provider is not predetermined; GitLab, Forgejo or another suitable provider may be used.
 - Prefer standard Git interfaces and avoid unnecessary provider lock-in.
 

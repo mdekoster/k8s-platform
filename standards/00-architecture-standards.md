@@ -9,7 +9,7 @@ Status: Single-cluster environment baseline
 The architecture describes the management of one on-premise Kubernetes cluster using ArgoCD and Git.
 
 The architecture supports:
-- DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION environments
+- Environment isolation within the single cluster
 - Multiple tenants within the supported environments
 - Helm and Kustomize
 - Centralized GitOps governance
@@ -59,7 +59,9 @@ Platform GitOps and workload GitOps configuration MUST be stored in separate Git
 
 The initial platform version MUST use one platform GitOps repository for the single cluster.
 
-Environment-specific configuration MUST be kept in separate directories within this repository. The repository structure MUST remain ready for future separation only when a security or organizational requirement justifies it.
+The repository is not required to use separate directories for DEVELOPMENT, TEST, ACCEPTANCE or PRODUCTION. Its configuration structure MUST support the platform lifecycle without imposing a directory-per-environment layout.
+
+Branch-based deployment to development or test clusters is a possible later phase, not part of the initial single-cluster scope. Introducing it requires an explicit architecture decision and corresponding updates to the single-cluster requirements.
 
 ### REPO-003 - Workload repositories [SHOULD]
 
@@ -95,7 +97,7 @@ Every Application MUST reference an AppProject.
 
 Every Application MUST define the in-cluster destination and an explicit destination namespace.
 
-The destination namespace MUST correspond to DEVELOPMENT, TEST, ACCEPTANCE or PRODUCTION isolation requirements.
+The destination namespace MUST correspond to the application's approved namespace and isolation requirements.
 
 ### APP-004 - Explicit source [MUST]
 
@@ -139,39 +141,41 @@ Cluster-scoped resources MUST be restricted to approved platform projects.
 
 The default AppProject MUST NOT be used for platform workloads in any environment.
 
-## 6. Environment promotion standards
+## 6. Environment and promotion standards
 
-### ENV-001 - Directory structure [MUST]
+### ENV-001 - Environment isolation [MUST]
 
-The platform repository MUST separate configuration for DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION with dedicated environment directories.
+The repository MUST NOT be required to separate DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION configuration into dedicated directories.
 
-The initial single-cluster design MUST isolate environments through namespace and RBAC boundaries. Separate Kubernetes clusters are not permitted in the initial platform version.
+The initial single-cluster design MUST isolate workloads through namespace and RBAC boundaries. Separate Kubernetes clusters are not permitted in the initial platform version.
+
+Branch-based deployment to development or test clusters MAY be introduced in a later phase only after an explicit architecture decision updates the single-cluster scope. The branch-to-cluster mapping and access controls MUST be documented before that deployment model is enabled.
 
 ### ENV-002 - Base configuration [SHOULD]
 
 Use a common base for reusable configuration.
 
-### ENV-003 - Environment overlays [MUST]
+### ENV-003 - Environment-specific configuration [MUST]
 
-Environment-specific configuration MUST be maintained separately.
+Where configuration differs between environments, those differences MUST be explicit and maintainable. No particular directory or branch layout is mandated.
 
 Differences in resources, replicas, retention, credentials and policy settings MUST be explicitly documented.
 
 ### ENV-004 - Promotion order [MUST]
 
-Promotions MUST follow the order DEVELOPMENT -> TEST -> ACCEPTANCE -> PRODUCTION.
+Where a multi-stage promotion process is used, its order MUST be documented and approved.
 
-Changes MUST use Merge Requests and MUST NOT bypass a preceding environment.
+Changes MUST use Merge Requests and MUST NOT bypass a required preceding stage.
 
 ### ENV-005 - Immutable artifacts [MUST]
 
-The same immutable application or platform artifact version MUST be promoted through DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION.
+The same immutable application or platform artifact version MUST be used throughout each defined promotion process.
 
-Mutable tags such as `latest` are prohibited for promotion between environments.
+Mutable tags such as `latest` are prohibited for promotion between stages.
 
 ### ENV-006 - PRODUCTION approval [MUST]
 
-PRODUCTION changes MUST require explicit approval before promotion.
+If PRODUCTION deployments are introduced, changes MUST require explicit approval before promotion.
 
 ### ENV-007 - Configuration consistency [MUST]
 
@@ -213,7 +217,7 @@ Use Helm for reusable application packaging.
 
 ### PKG-002 - Kustomize [SHOULD]
 
-Use Kustomize for environment-specific overlays.
+Use Kustomize where overlays are appropriate.
 
 ### PKG-003 - Version pinning [MUST]
 

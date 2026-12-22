@@ -118,7 +118,8 @@ Document technology choices and alternatives.
 - Use declarative Application and AppProject resources.
 - Use ApplicationSets only when they provide clear value within the single-cluster architecture.
 - Use Helm and Kustomize for platform deployments.
-- Use directory-based environment configuration.
+- Do not require directory-based environment configuration.
+- Treat branch-based deployment to development or test clusters as a later phase requiring an explicit architecture decision that updates the current single-cluster scope.
 - Keep platform and consumer workload configuration separate.
 - Git is the source of truth; ArgoCD performs reconciliation.
 
@@ -131,7 +132,7 @@ The platform repository contains:
 - AppProjects and Applications
 - Platform component and Operator configuration
 - CRD lifecycle configuration
-- Platform environment overlays
+- Platform configuration organized according to component and lifecycle needs; environment directories are optional
 - Security and policy configuration
 - Architecture documentation
 
@@ -236,7 +237,7 @@ Never execute:
 - argocd app sync
 
 All deployments must use the approved
-GitLab and ArgoCD GitOps workflow.
+Git provider and Argo CD GitOps workflow.
 
 # Output requirements
 

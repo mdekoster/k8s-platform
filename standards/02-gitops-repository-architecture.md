@@ -8,9 +8,10 @@ Status: Single-cluster environment baseline
 - Keep platform configuration separate from consumer workload configuration.
 - Use the ArgoCD installation that is already present in the single Kubernetes cluster.
 - Target the in-cluster destination only; do not add external cluster destinations.
-- Use directory-based configuration for DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION environments.
+- Do not require separate directories for DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION.
 - Isolate environments primarily through namespaces, RBAC and network policies in the same cluster.
-- Promote immutable versions in the order DEVELOPMENT -> TEST -> ACCEPTANCE -> PRODUCTION.
+- A later branch-based deployment model may target development or test clusters only after an explicit architecture decision expands the current single-cluster scope.
+- Document promotion order and promote immutable versions wherever a multi-stage flow is adopted.
 - Use Helm and Kustomize where appropriate.
 
 ## Git provider independence
@@ -27,9 +28,8 @@ The platform repository contains:
 - ArgoCD configuration
 - AppProjects, Applications and, only where justified, ApplicationSets
 - Platform component and Operator configuration
-- Environment overlays for DEVELOPMENT, TEST, ACCEPTANCE and PRODUCTION
+- Platform configuration organized according to component and lifecycle needs; environment directories are optional
 - CRD and Operator lifecycle configuration
-- Platform environment overlays
 - Security and policy configuration
 - Architecture documentation
 

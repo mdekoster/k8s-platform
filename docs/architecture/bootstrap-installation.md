@@ -23,9 +23,9 @@ Before installing the bootstrap, verify that:
 - one Kubernetes cluster is available
 - Argo CD runs in the `argocd` namespace
 - the Argo CD service account has permission to manage the `argocd` namespace
-- the Git repository is available at `https://github.com/mdekoster/k8s-platform.git`
+- the platform Git repository is reachable using the URL configured in the bootstrap resources
 - the `main` branch contains the reviewed bootstrap resources
-- Argo CD has read-only credentials for the Git repository
+- Argo CD has read-only credentials for the platform Git repository, configured using an authentication method supported by the Git provider
 - the change has passed YAML and architecture validation
 
 The Git repository must not contain plaintext credentials or private keys.
@@ -45,7 +45,7 @@ flowchart TD
 
 ### 1. Merge the bootstrap configuration
 
-Merge the following files through the approved Merge Request workflow:
+Merge the following files through the approved Git review workflow:
 
 - `bootstrap/platform-project.yaml`
 - `bootstrap/root-application.yaml`
@@ -57,8 +57,8 @@ Do not use direct cluster deployment commands for the normal deployment process.
 In the existing Argo CD installation:
 
 1. Open the repository settings.
-2. Add `https://github.com/mdekoster/k8s-platform.git`.
-3. Use an authenticated read-only credential.
+2. Add the platform Git repository using the same URL configured in the bootstrap resources.
+3. Use an authenticated read-only credential through a method supported by the Git provider.
 4. Configure the credential only in Argo CD or the approved secret management system.
 5. Verify the repository connection.
 
@@ -72,7 +72,7 @@ Required AppProject settings:
 
 - namespace: `argocd`
 - name: `platform-bootstrap`
-- source repository: `https://github.com/mdekoster/k8s-platform.git`
+- source repository: the platform Git repository URL configured in the bootstrap resources
 - destination: `https://kubernetes.default.svc`
 - destination namespace: `argocd`
 - cluster resources: none
@@ -87,7 +87,7 @@ Required Root Application settings:
 
 - namespace: `argocd`
 - project: `platform-bootstrap`
-- source: `https://github.com/mdekoster/k8s-platform.git`
+- source: the platform Git repository URL configured in the bootstrap resources
 - revision: `main`
 - path: `argocd/applications`
 - destination cluster: `https://kubernetes.default.svc`
@@ -117,7 +117,7 @@ After successful verification:
 
 - create platform Applications under `argocd/applications`
 - keep platform configuration in Git
-- use Merge Requests for environment and platform changes
+- use the approved Git review workflow for environment and platform changes
 - restrict production changes to approved approvers
 - reconcile and promote configuration only through Argo CD
 - use separate repositories for consumer workload configuration
@@ -129,7 +129,7 @@ Do not use direct Kubernetes deployment commands as the normal deployment proces
 If the bootstrap is incorrect:
 
 1. stop the Root Application reconciliation in Argo CD
-2. review and revert the invalid Git commit through an approved Merge Request
+2. review and revert the invalid Git commit through the approved Git review workflow
 3. restore the previous known-good bootstrap revision
 4. verify AppProject restrictions and destination namespaces
 5. resume reconciliation and confirm application health
