@@ -1,2 +1,20 @@
-# Placeholder for the trusted-zone ArgoCD root Application.
-# Configure the repository, revision, destination, and AppProject before use.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-root
+  namespace: argocd
+spec:
+  project: platform-bootstrap
+  source:
+    repoURL: https://github.com/mdekoster/k8s-platform.git
+    targetRevision: main
+    path: argocd/applications
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - ApplyOutOfSyncOnly=true
